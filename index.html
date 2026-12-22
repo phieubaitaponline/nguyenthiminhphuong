@@ -178,6 +178,7 @@ table.bang{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:
 .dang-nhap input{width:100%;border:1px solid var(--vien);border-radius:14px;padding:11px 14px;font:inherit;font-size:17px;text-align:center;letter-spacing:.12em}
 .dang-nhap .nut{margin-top:12px;justify-content:center;width:100%;padding:11px}
 .dang-nhap .loi{color:#B3264E;font-weight:600;min-height:1.4em;margin-top:8px}
+.dong.khoa{cursor:default}.dong.khoa:hover{background:none}
 .thoat{border:0;background:none;color:var(--phu);text-decoration:underline;font-size:13px}
 </style>
 </head>
@@ -192,7 +193,7 @@ table.bang{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:
 </div></header>
 <main id="noiDung"></main>
 <div class="chan">Phiếu bài tập Online · Học sinh mở link phiếu, nhập họ tên và lớp rồi làm bài – kết quả tự về file báo cáo của cô.</div>
-<script src="du_lieu.js?v=1"></script>
+<script src="du_lieu.js?v=2"></script>
 <script>
 'use strict';
 const GOC = './';
@@ -224,7 +225,7 @@ function veTrangChu() {
   $('#noiDung').innerHTML = theGv() + `
     <h2 class="cap"><img class="ic" src="icon/sach.png" alt=""> Bộ phiếu của cô <span>${MON.length} bộ</span></h2>
     <div class="luoi">${MON.map(m => `<a class="mon" href="#mon/${m.ma}"><div class="hinh">${hinh(m)}</div><b>${esc(m.ten)}</b>
-      <small><span class="nhan n-mo"><img class="ic" src="icon/de.png" alt=""> ${m.nde} đề ôn cuối học kì 1</span></small></a>`).join('')}</div>`;
+      <small><span class="nhan n-mo"><img class="ic" src="icon/de.png" alt=""> ${m.nde} phiếu đã mở</span><span class="nhan n-khoa"><img class="ic" src="icon/khoa.png" alt=""> ${m.nkhoa} phiếu chưa mở</span></small></a>`).join('')}</div>`;
 }
 
 // ---------- màn môn ----------
@@ -236,8 +237,8 @@ function veMon(ma) {
   $('#noiDung').innerHTML = `
     <a class="lui" href="#">← Bộ phiếu của cô</a>
     <section class="dau-mon"><div class="hinh">${hinh(m)}</div>
-      <div><h1>${esc(m.ten)}</h1><p>${m.nde} đề ôn cuối học kì 1. Bấm <b>Mở</b> để xem phiếu, <b>Sao chép link</b> để gửi học sinh.</p></div></section>
-    <div class="thanh-cong-cu"><input class="tim-kiem" id="tk" placeholder="Tìm đề…" value="${esc(tuKhoa)}"></div>
+      <div><h1>${esc(m.ten)}</h1><p>${m.nde} phiếu đã mở (5 đề ôn cuối học kì 1). Bấm <b>Mở</b> để xem phiếu, <b>Sao chép link</b> để gửi học sinh. ${m.nkhoa} phiếu khác của bộ ${esc(m.ten)} chưa mở.</p></div></section>
+    <div class="thanh-cong-cu"><input class="tim-kiem" id="tk" placeholder="Tìm bài, đề…" value="${esc(tuKhoa)}"></div>
     <div class="ds" id="dsPhieu"></div>`;
   const ve = () => {
     const k = khongDau(tuKhoa).trim();
@@ -246,7 +247,8 @@ function veMon(ma) {
       if (it.k === 'khoi') { if (!k) html += `<div class="khoi">${esc(it.t)}</div>`; return; }
       if (it.k === 'on') { if (!k) html += `<div class="on"><img class="ic" src="icon/de.png" alt=""> ${esc(it.t)}</div>`; return; }
       const de = it.k === 'de'; if (!de) stt++;
-      if (k && !khongDau(it.t).includes(k)) return;
+      if (k && (it.dau || !khongDau(it.t).includes(k))) return;
+      if (it.khoa) { html += `<div class="dong khoa${de ? ' de' : ''}" data-khoa="1"><span class="so">${de ? it.t.split(' ').pop() : stt}</span><span class="ten"><b>${esc(it.t)}</b></span><span class="khoa-tag"><img class="ic" src="icon/khoa.png" alt=""> Chưa mở</span></div>`; return; }
       html += `<div class="dong mo${de ? ' de' : ''}"><span class="so">${de ? it.t.split(' ').pop() : stt}</span><span class="ten"><b>${esc(it.t)}</b><small>${de ? 'Đề ôn luyện' : 'Phiếu bài học'}</small></span>${nutMo(it.s)}</div>`;
     });
     $('#dsPhieu').innerHTML = html || '<p class="cho">Không có phiếu phù hợp.</p>';
